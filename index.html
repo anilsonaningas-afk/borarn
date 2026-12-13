@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15111d">
+<title>Bora de Açaí | Self-service</title>
+<style>
+:root{--bg:#100e16;--panel:#1c1925;--panel2:#262130;--red:#f04452;--pink:#ff6470;--text:#fff;--muted:#aaa3b5;--line:#393343;--green:#35c98a}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3a1727 0%,var(--bg) 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:18px 15px 36px}
+main{max-width:560px;margin:auto}
+header{text-align:center;padding:14px 8px 22px}
+.logo{width:58px;height:58px;border-radius:19px;margin:0 auto 10px;display:grid;place-items:center;background:linear-gradient(145deg,#ff6571,#c91635);font-size:30px;box-shadow:0 10px 28px #ed304044}
+h1{font-size:25px;letter-spacing:.5px;margin:0;font-weight:850}.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.card{background:linear-gradient(150deg,#211d2b,#191621);border:1px solid #ffffff12;border-radius:17px;padding:17px;margin:0 0 14px;box-shadow:0 8px 24px #0002}
+.card-head{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:15px;font-weight:750}
+.card-head .ico{width:31px;height:31px;border-radius:10px;background:#f044521b;display:grid;place-items:center}
+label{display:block;color:#c9c3d0;font-size:12px;font-weight:650;margin:0 0 6px}
+input{width:100%;background:#100e16;border:1px solid var(--line);border-radius:10px;color:#fff;padding:13px 12px;font:inherit;outline:none;margin-bottom:12px}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f044521c}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.weight{font-size:22px;font-weight:800}
+.hint{color:var(--muted);font-size:11px;margin-top:-6px;margin-bottom:8px}
+.comps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.comp{display:flex;align-items:center;gap:8px;padding:10px;background:#100e16;border:1px solid #393343;border-radius:10px;font-size:12px;color:#eee}
+.comp input{width:17px;height:17px;margin:0;accent-color:var(--red)}
+.total{background:linear-gradient(120deg,#d91f3e,#fa5360);border-radius:16px;padding:17px;text-align:center;margin:0 0 13px;box-shadow:0 10px 25px #e52e4933}
+.total small{font-size:11px;letter-spacing:1.2px;font-weight:750;opacity:.9}.total strong{display:block;font-size:35px;line-height:1.25;margin-top:3px}
+button{width:100%;border:0;border-radius:12px;padding:14px 16px;font:750 14px system-ui;cursor:pointer}
+.primary{background:linear-gradient(120deg,#f04452,#d91f3e);color:#fff;box-shadow:0 7px 18px #e52e4930}
+.secondary{background:#302b39;color:#eee;margin-top:9px}
+#pix-area{display:none;background:#fff;color:#18131d;border-radius:17px;padding:18px;text-align:center;margin-top:15px}
+#pix-area h3{margin:0 0 5px;font-size:19px}#pix-area p{font-size:12px;color:#635d69;margin:0 0 12px}
+#pix-qrcode{width:210px;height:210px;object-fit:contain;display:block;margin:10px auto;background:white}
+.amount{font-size:25px;font-weight:850;color:#d91f3e;margin:8px}
+.pixcode{font-size:10px;line-height:1.4;word-break:break-all;background:#f2f0f4;border:1px dashed #aaa;border-radius:8px;padding:10px;text-align:left;margin:10px 0}
+.pixbtn{background:#201b29;color:#fff;margin-top:7px}.finish{background:#16865b;color:#fff;margin-top:8px}
+.note{font-size:10px;color:#777;margin-top:9px;line-height:1.4}
+details summary{color:#c9c3d0;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:12px}
+footer{text-align:center;color:#777184;font-size:10px;padding:15px 0}
+@media(max-width:380px){body{padding:12px 10px}.row{grid-template-columns:1fr}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="logo">🍧</div>
+ <h1>BORA DE AÇAÍ</h1>
+ <p class="sub">SELF-SERVICE • POR QUILO</p>
+</header>
+
+<section class="card">
+ <h2 class="card-head"><span class="ico">⚙️</span> Configuração da cobrança</h2>
+ <div class="row">
+  <div><label for="precoKg">PREÇO POR QUILO (R$)</label><input id="precoKg" type="number" value="45.00" min="0" step="0.50"></div>
+  <div><label for="pesoGramas">PESO (GRAMAS)</label><input id="pesoGramas" class="weight" type="number" inputmode="decimal" min="0" placeholder="Ex.: 450"></div>
+ </div>
+ <p class="hint">Informe o peso total do copo/tigela já com o açaí e complementos.</p>
+ <details>
+  <summary>⚙️ Dados para receber por Pix</summary>
+  <label for="chavePix">CHAVE PIX</label><input id="chavePix" type="text" autocomplete="off" placeholder="Telefone, CPF/CNPJ, e-mail ou chave aleatória">
+  <label for="titular">NOME DO RECEBEDOR (até 25 caracteres)</label><input id="titular" type="text" maxlength="25" value="BORA DE ACAI">
+  <label for="cidade">CIDADE DO RECEBEDOR (até 15 caracteres)</label><input id="cidade" type="text" maxlength="15" value="NATAL">
+  <p class="hint">Preencha com os dados cadastrados na conta que recebe o Pix.</p>
+ </details>
+</section>
+
+<section class="card">
+ <h2 class="card-head"><span class="ico">🍓</span> Complementos escolhidos</h2>
+ <div class="comps">
+  <label class="comp"><input type="checkbox"> Leite condensado</label>
+  <label class="comp"><input type="checkbox"> Leite em pó</label>
+  <label class="comp"><input type="checkbox"> Granola</label>
+  <label class="comp"><input type="checkbox"> Paçoca</label>
+  <label class="comp"><input type="checkbox"> Morango</label>
+  <label class="comp"><input type="checkbox"> Banana</label>
+  <label class="comp"><input type="checkbox"> Nutella</label>
+  <label class="comp"><input type="checkbox"> Gotas de chocolate</label>
+ </div>
+</section>
+
+<div class="total"><small>TOTAL A PAGAR</small><strong id="valorTotal">R$ 0,00</strong></div>
+<button class="primary" onclick="gerarPix()">GERAR COBRANÇA PIX</button>
+<button class="secondary" onclick="novoPedido()">LIMPAR / PRÓXIMO CLIENTE</button>
+
+<section id="pix-area">
+ <h3>Pagamento via Pix</h3>
+ <p>Peça ao cliente para escanear o QR Code no aplicativo do banco.</p>
+ <div class="amount" id="pix-valor">R$ 0,00</div>
+ <img id="pix-qrcode" alt="QR Code Pix">
+ <div class="pixcode" id="pix-copia"></div>
+ <button class="pixbtn" onclick="copiarPix()">COPIAR CÓDIGO PIX</button>
+ <button class="finish" onclick="concluirPagamento()">FINALIZAR ATENDIMENTO</button>
+ <div class="note">A confirmação do pagamento deve ser conferida no aplicativo ou extrato bancário. Este sistema não consulta o banco automaticamente.</div>
+</section>
+<footer>Bora de Açaí • Atendimento rápido e prático</footer>
+</main>
+<script>
+let totalCalculado=0, payloadPix='';
+const el=id=>document.getElementById(id);
+const moeda=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function calcularTotal(){
+ const kg=Math.max(0,Number(el('precoKg').value)||0);
+ const g=Math.max(0,Number(el('pesoGramas').value)||0);
+ totalCalculado=kg*g/1000;
+ el('valorTotal').textContent=moeda(totalCalculado);
+}
+['precoKg','pesoGramas'].forEach(id=>el(id).addEventListener('input',calcularTotal));
+function tlv(id,value){const s=String(value);return id+String(s.length).padStart(2,'0')+s;}
+function crc16(str){
+ let crc=0xFFFF;
+ for(let i=0;i<str.length;i++){
+  crc^=str.charCodeAt(i)<<8;
+  for(let j=0;j<8;j++) crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+  crc&=0xFFFF;
+ }
+ return crc.toString(16).toUpperCase().padStart(4,'0');
+}
+function limparTexto(s,max){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 .-]/g,'').trim().toUpperCase().slice(0,max);}
+function gerarPayloadPix(chave,valor,nome,cidade){
+ const gui=tlv('00','br.gov.bcb.pix')+tlv('01',chave);
+ const merchant=tlv('26',gui);
+ const additional=tlv('62',tlv('05','***'));
+ let base=tlv('00','01')+tlv('26',gui)+tlv('52','0000')+tlv('53','986')+
+          tlv('54',valor.toFixed(2))+tlv('58','BR')+tlv('59',nome)+tlv('60',cidade)+additional+'6304';
+ return base+crc16(base);
+}
+function gerarPix(){
+ const chave=el('chavePix').value.trim(), peso=Number(el('pesoGramas').value)||0;
+ const nome=limparTexto(el('titular').value,25), cidade=limparTexto(el('cidade').value,15);
+ if(!chave){alert('Informe a chave Pix nas configurações.');return;}
+ if(!peso||totalCalculado<=0){alert('Informe o peso e confira o preço por quilo.');return;}
+ if(!nome||!cidade){alert('Preencha o nome e a cidade do recebedor.');return;}
+ payloadPix=gerarPayloadPix(chave,totalCalculado,nome,cidade);
+ el('pix-valor').textContent=moeda(totalCalculado);
+ el('pix-copia').textContent=payloadPix;
+ el('pix-qrcode').src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(payloadPix);
+ el('pix-area').style.display='block';
+ el('pix-area').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function copiarPix(){
+ try{await navigator.clipboard.writeText(payloadPix);alert('Código Pix copiado!');}
+ catch(e){alert('Não foi possível copiar automaticamente. Selecione e copie o código exibido.');}
+}
+function concluirPagamento(){
+ if(!confirm('Você já conferiu o recebimento no aplicativo do banco?'))return;
+ alert('Atendimento finalizado. Obrigado!');
+ novoPedido();
+}
+function novoPedido(){
+ el('pesoGramas').value='';
+ document.querySelectorAll('.comps input').forEach(c=>c.checked=false);
+ el('pix-area').style.display='none';payloadPix='';calcularTotal();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+calcularTotal();
+</script>
+</body></html>
