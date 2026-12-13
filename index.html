@@ -39,6 +39,28 @@ button{width:100%;border:0;border-radius:12px;padding:14px 16px;font:750 14px sy
 details summary{color:#c9c3d0;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:12px}
 footer{text-align:center;color:#777184;font-size:10px;padding:15px 0}
 @media(max-width:380px){body{padding:12px 10px}.row{grid-template-columns:1fr}.card{padding:14px}}
+
+.admin-toggle{margin-top:10px;background:#393044;color:#fff}
+.admin-panel{display:none;margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+.admin-panel.open{display:block}
+.admin-grid{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:end}
+.admin-grid input{margin-bottom:8px}
+.small-btn{padding:10px 8px;font-size:12px;margin:0 0 8px;background:#393044;color:#fff}
+.item-list{display:grid;gap:7px;margin:8px 0 15px}
+.manage-item{display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center;background:#100e16;border:1px solid var(--line);border-radius:10px;padding:9px}
+.manage-item span{font-size:12px;overflow-wrap:anywhere}
+.manage-item b{font-size:12px;color:#ff9aa2;white-space:nowrap}
+.manage-item button{width:auto;padding:7px 9px;margin:0;background:#393044;color:#fff;font-size:11px}
+.product-row{display:grid;grid-template-columns:1fr 78px 75px;gap:7px;align-items:center;background:#100e16;border:1px solid var(--line);border-radius:10px;padding:9px}
+.product-row span{font-size:12px}
+.product-row input{margin:0;padding:8px;text-align:center}
+.product-row button{width:auto;padding:8px 5px;margin:0;background:#393044;color:#fff;font-size:11px}
+.admin-section-title{font-size:12px;color:#ff9aa2;font-weight:800;margin:14px 0 7px}
+.comp{justify-content:space-between}
+.comp span{flex:1}
+.comp em{font-style:normal;color:#ff9aa2;font-weight:750;white-space:nowrap}
+@media(max-width:380px){.admin-grid{grid-template-columns:1fr 95px}.product-row{grid-template-columns:1fr 65px 66px}}
+
 </style>
 </head>
 <body>
@@ -66,20 +88,36 @@ footer{text-align:center;color:#777184;font-size:10px;padding:15px 0}
 </section>
 
 <section class="card">
- <h2 class="card-head"><span class="ico">🍓</span> Complementos escolhidos</h2>
- <div class="comps">
-  <label class="comp"><input type="checkbox"> Leite condensado</label>
-  <label class="comp"><input type="checkbox"> Leite em pó</label>
-  <label class="comp"><input type="checkbox"> Granola</label>
-  <label class="comp"><input type="checkbox"> Paçoca</label>
-  <label class="comp"><input type="checkbox"> Morango</label>
-  <label class="comp"><input type="checkbox"> Banana</label>
-  <label class="comp"><input type="checkbox"> Nutella</label>
-  <label class="comp"><input type="checkbox"> Gotas de chocolate</label>
+ <h2 class="card-head"><span class="ico">🛠️</span> Gerenciar produtos e adicionais</h2>
+ <p class="hint">Cadastre produtos e controle os preços dos adicionais. As alterações ficam salvas neste aparelho.</p>
+ <button class="admin-toggle" type="button" onclick="toggleAdmin()">ABRIR GERENCIAMENTO</button>
+ <div id="admin-panel" class="admin-panel">
+  <div class="admin-section-title">CADASTRAR PRODUTO</div>
+  <div class="admin-grid">
+   <div><label for="novo-produto">NOME DO PRODUTO</label><input id="novo-produto" type="text" maxlength="35" placeholder="Ex.: Água mineral"></div>
+   <div><label for="preco-produto">PREÇO (R$)</label><input id="preco-produto" type="number" min="0" step="0.01" placeholder="0,00"></div>
+  </div>
+  <button class="small-btn" type="button" onclick="adicionarProduto()">+ CADASTRAR PRODUTO</button>
+  <div id="lista-produtos" class="item-list"></div>
+  <div class="admin-section-title">CADASTRAR ADICIONAL</div>
+  <div class="admin-grid">
+   <div><label for="novo-adicional">NOME DO ADICIONAL</label><input id="novo-adicional" type="text" maxlength="35" placeholder="Ex.: Nutella"></div>
+   <div><label for="preco-adicional">PREÇO (R$)</label><input id="preco-adicional" type="number" min="0" step="0.01" placeholder="0,00"></div>
+  </div>
+  <button class="small-btn" type="button" onclick="adicionarAdicional()">+ CADASTRAR ADICIONAL</button>
+  <div id="lista-adicionais" class="item-list"></div>
+  <p class="hint">Use EDITAR para alterar nome ou valor e EXCLUIR para remover do cardápio.</p>
  </div>
 </section>
+<section class="card">
+ <h2 class="card-head"><span class="ico">🍓</span> Produtos e adicionais do pedido</h2>
+ <div class="admin-section-title">PRODUTOS</div>
+ <div id="produtos-pedido" class="item-list"></div>
+ <div class="admin-section-title">ADICIONAIS</div>
+ <div id="adicionais-pedido" class="comps"></div>
+</section>
 
-<div class="total"><small>TOTAL A PAGAR</small><strong id="valorTotal">R$ 0,00</strong></div>
+<div class="total"><small>TOTAL A PAGAR</small><strong id="valorTotal">R$ 0,00</strong><div id="resumo-total" style="font-size:11px;margin-top:5px;opacity:.9"></div></div>
 <button class="primary" onclick="gerarPix()">GERAR COBRANÇA PIX</button>
 <button class="secondary" onclick="novoPedido()">LIMPAR / PRÓXIMO CLIENTE</button>
 
@@ -99,13 +137,47 @@ footer{text-align:center;color:#777184;font-size:10px;padding:15px 0}
 let totalCalculado=0, payloadPix='';
 const el=id=>document.getElementById(id);
 const moeda=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const chaveDados='boraAcaiCatalogoV1';
+const catalogoPadrao={
+ produtos:[],
+ adicionais:[
+  {id:'a1',nome:'Leite condensado',preco:0},{id:'a2',nome:'Leite em pó',preco:0},
+  {id:'a3',nome:'Granola',preco:0},{id:'a4',nome:'Paçoca',preco:0},
+  {id:'a5',nome:'Morango',preco:0},{id:'a6',nome:'Banana',preco:0},
+  {id:'a7',nome:'Nutella',preco:0},{id:'a8',nome:'Gotas de chocolate',preco:0}
+ ]
+};
+let catalogo=carregarCatalogo();
+function carregarCatalogo(){
+ try{const salvo=JSON.parse(localStorage.getItem(chaveDados));if(salvo&&Array.isArray(salvo.produtos)&&Array.isArray(salvo.adicionais))return salvo;}catch(e){}
+ return JSON.parse(JSON.stringify(catalogoPadrao));
+}
+function salvarCatalogo(){localStorage.setItem(chaveDados,JSON.stringify(catalogo));}
+function idNovo(){return 'i'+Date.now()+Math.floor(Math.random()*1000);}
 function calcularTotal(){
  const kg=Math.max(0,Number(el('precoKg').value)||0);
  const g=Math.max(0,Number(el('pesoGramas').value)||0);
- totalCalculado=kg*g/1000;
+ const base=kg*g/1000;
+ const extras=[...document.querySelectorAll('.addon-check:checked')].reduce((s,c)=>s+Number(c.dataset.preco||0),0);
+ const produtos=[...document.querySelectorAll('.produto-qtd')].reduce((s,i)=>s+Math.max(0,Number(i.value)||0)*Number(i.dataset.preco||0),0);
+ totalCalculado=base+extras+produtos;
  el('valorTotal').textContent=moeda(totalCalculado);
+ el('resumo-total').textContent='Peso: '+moeda(base)+' • Adicionais: '+moeda(extras)+' • Produtos: '+moeda(produtos);
 }
 ['precoKg','pesoGramas'].forEach(id=>el(id).addEventListener('input',calcularTotal));
+function escapar(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderizarCatalogo(){
+ el('lista-produtos').innerHTML=catalogo.produtos.map(p=>'<div class="manage-item"><span>'+escapar(p.nome)+'</span><b>'+moeda(p.preco)+'</b><button type="button" onclick="editarItem(\'produtos\',\''+p.id+'\')">EDITAR</button><button type="button" onclick="excluirItem(\'produtos\',\''+p.id+'\')">EXCLUIR</button></div>').join('')||'<p class="hint">Nenhum produto cadastrado ainda.</p>';
+ el('lista-adicionais').innerHTML=catalogo.adicionais.map(p=>'<div class="manage-item"><span>'+escapar(p.nome)+'</span><b>'+moeda(p.preco)+'</b><button type="button" onclick="editarItem(\'adicionais\',\''+p.id+'\')">EDITAR</button><button type="button" onclick="excluirItem(\'adicionais\',\''+p.id+'\')">EXCLUIR</button></div>').join('')||'<p class="hint">Nenhum adicional cadastrado ainda.</p>';
+ el('produtos-pedido').innerHTML=catalogo.produtos.map(p=>'<div class="product-row"><span>'+escapar(p.nome)+'<br><b>'+moeda(p.preco)+'</b></span><input class="produto-qtd" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="Quantidade de '+escapar(p.nome)+'" data-preco="'+p.preco+'" oninput="calcularTotal()"><button type="button" onclick="this.parentElement.querySelector(\'input\').stepUp();calcularTotal()">+ 1</button></div>').join('')||'<p class="hint">Cadastre produtos no gerenciamento para adicioná-los ao pedido.</p>';
+ el('adicionais-pedido').innerHTML=catalogo.adicionais.map(p=>'<label class="comp"><input class="addon-check" type="checkbox" data-preco="'+p.preco+'" onchange="calcularTotal()"><span>'+escapar(p.nome)+'</span><em>'+moeda(p.preco)+'</em></label>').join('')||'<p class="hint">Cadastre adicionais no gerenciamento.</p>';
+ calcularTotal();
+}
+function toggleAdmin(){const p=el('admin-panel');p.classList.toggle('open');el('admin-panel').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function adicionarProduto(){const nome=el('novo-produto').value.trim(),preco=Number(el('preco-produto').value);if(!nome||!Number.isFinite(preco)||preco<0){alert('Informe o nome e um preço válido.');return;}catalogo.produtos.push({id:idNovo(),nome,preco});salvarCatalogo();el('novo-produto').value='';el('preco-produto').value='';renderizarCatalogo();}
+function adicionarAdicional(){const nome=el('novo-adicional').value.trim(),preco=Number(el('preco-adicional').value);if(!nome||!Number.isFinite(preco)||preco<0){alert('Informe o nome e um preço válido.');return;}catalogo.adicionais.push({id:idNovo(),nome,preco});salvarCatalogo();el('novo-adicional').value='';el('preco-adicional').value='';renderizarCatalogo();}
+function editarItem(tipo,id){const item=catalogo[tipo].find(x=>x.id===id);if(!item)return;const nome=prompt('Nome:',item.nome);if(nome===null)return;const precoTxt=prompt('Preço em reais:',String(item.preco).replace('.',','));if(precoTxt===null)return;const preco=Number(precoTxt.replace(',','.'));if(!nome.trim()||!Number.isFinite(preco)||preco<0){alert('Nome ou preço inválido.');return;}item.nome=nome.trim();item.preco=preco;salvarCatalogo();renderizarCatalogo();}
+function excluirItem(tipo,id){const item=catalogo[tipo].find(x=>x.id===id);if(!item||!confirm('Excluir '+item.nome+' do cadastro?'))return;catalogo[tipo]=catalogo[tipo].filter(x=>x.id!==id);salvarCatalogo();renderizarCatalogo();}
 function tlv(id,value){const s=String(value);return id+String(s.length).padStart(2,'0')+s;}
 function crc16(str){
  let crc=0xFFFF;
@@ -149,10 +221,12 @@ function concluirPagamento(){
 }
 function novoPedido(){
  el('pesoGramas').value='';
- document.querySelectorAll('.comps input').forEach(c=>c.checked=false);
+ document.querySelectorAll('.addon-check').forEach(c=>c.checked=false);
+ document.querySelectorAll('.produto-qtd').forEach(c=>c.value='0');
  el('pix-area').style.display='none';payloadPix='';calcularTotal();
  window.scrollTo({top:0,behavior:'smooth'});
 }
+renderizarCatalogo();
 calcularTotal();
 </script>
 </body></html>
