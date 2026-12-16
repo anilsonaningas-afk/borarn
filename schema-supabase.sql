@@ -44,6 +44,7 @@ create table if not exists public.cash_movements (
 create index if not exists sales_cash_id_idx on public.sales(cash_id);
 create index if not exists cash_movements_cash_id_idx on public.cash_movements(cash_id);
 create index if not exists cash_sessions_status_idx on public.cash_sessions(status);
+create unique index if not exists only_one_open_cash on public.cash_sessions ((status)) where status = 'open';
 
 alter table public.profiles enable row level security;
 alter table public.cash_sessions enable row level security;
